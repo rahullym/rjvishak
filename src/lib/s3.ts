@@ -2,13 +2,19 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 
 let cached: S3Client | null = null;
 
+// AWS Amplify's runtime reserves AWS_REGION and the AWS_* key names for its own role,
+// so there the bucket settings use S3_* names. Vercel keeps the AWS_* names.
+function s3Var(name: "REGION" | "ACCESS_KEY_ID" | "SECRET_ACCESS_KEY"): string | undefined {
+    return process.env[`S3_${name}`] || process.env[`AWS_${name}`];
+}
+
 export function getS3Client(): S3Client {
     if (cached) return cached;
-    const region = process.env.AWS_REGION;
-    const accessKeyId = process.env.AWS_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
+    const region = s3Var("REGION");
+    const accessKeyId = s3Var("ACCESS_KEY_ID");
+    const secretAccessKey = s3Var("SECRET_ACCESS_KEY");
     if (!region || !accessKeyId || !secretAccessKey) {
-        throw new Error("AWS_REGION, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY must be set");
+        throw new Error("AWS_REGION, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY (or their S3_* equivalents) must be set");
     }
     cached = new S3Client({ region, credentials: { accessKeyId, secretAccessKey } });
     return cached;
@@ -26,7 +32,7 @@ export async function uploadToS3(
     const bucket = process.env.AWS_S3_BUCKET;
     if (!bucket) throw new Error("AWS_S3_BUCKET is not set");
 
-    const region = process.env.AWS_REGION!;
+    const region = s3Var("REGION")!;
     const cdnBase = (process.env.AWS_S3_PUBLIC_URL || "").replace(/\/$/, "");
 
     const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");

@@ -1,0 +1,15 @@
+// AWS Amplify Hosting build for the CMS. The live CMS stays on Vercel (`npm run build`).
+// Needs MONGODB_URI and AUTH_SECRET to work at all; image uploads also need
+// AWS_S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY.
+{
+  "name": "rjvishakh-cms",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build:amplify",
+    "output_directory": ".amplify"
+  }
+}

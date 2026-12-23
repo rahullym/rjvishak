@@ -5,6 +5,8 @@ import { dbConnect } from "./mongoose";
 import { User } from "@/models/User";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+    // Auth.js trusts the host header by itself only on Vercel; AWS Amplify needs it set.
+    trustHost: true,
     session: { strategy: "jwt" },
     pages: { signIn: "/login" },
     providers: [
